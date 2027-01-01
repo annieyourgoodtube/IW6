@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#0b0b0b">
+<title>太平大里0313航班班機</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root { --red:#1c1c1c; --deep:#0b0b0b; --cream:#fbf3df; --gold:#c8a96a; --ink:#2a1c16; --sub:#8b7355; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--deep); }
+  body { margin:0; min-height:100vh; display:flex; justify-content:center;
+         font-family:Arial,Helvetica,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; color:var(--ink);
+         background:radial-gradient(120% 70% at 50% 0%, #5a5a5a 0%, #2a2a2a 45%, var(--deep) 100%); }
+  .wrap { width:100%; max-width:430px; min-width:0; padding:10px 14px 28px; }
+  .serif { font-family:Arial,Helvetica,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+  .hide { display:none !important; }
+
+  /* ===== 票券 ===== */
+  .tk { background:var(--cream); border-radius:22px; overflow:hidden; box-shadow:0 14px 34px rgba(0,0,0,.35); position:relative; }
+  .tk::before { content:""; position:absolute; inset:7px; border:1.5px solid var(--gold); border-radius:16px; pointer-events:none; z-index:2; }
+  .tk-top { background:linear-gradient(180deg,#3a3a3a,#111111); color:var(--cream); text-align:center; padding:18px 20px 14px; }
+  .tk-tag { display:inline-block; font-size:12px; letter-spacing:5px; padding:4px 10px 4px 15px; border:1px solid rgba(251,243,223,.6); border-radius:99px; }
+  .bp-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .bp-brand { text-align:left; }
+  .tw { font-size:min(22px,5.6vw); font-weight:900; letter-spacing:5px; display:flex; align-items:center; gap:8px; }
+  .tw svg { width:26px; height:26px; }
+  .bp-brand .tk-tag { margin-top:8px; letter-spacing:.5px; padding:4px 12px; font-weight:900; font-size:min(13px,3.5vw); line-height:1.35; text-align:center; border-radius:12px; }
+  .bp-en { font-size:11px; letter-spacing:4px; opacity:.8; margin-top:5px; }
+  .art { width:min(120px,31vw); height:min(78px,20vw); margin:0 auto; background:rgba(251,243,223,.93); border-radius:14px; }
+  .bp .lab { letter-spacing:1px; font-size:min(15.4px,4vw); padding-left:0; white-space:nowrap; }   /* 說明小字放大 1.4 倍 */
+  .bp-route { display:flex; align-items:stretch; padding:14px 12px 6px; gap:2px; }
+  .bp-city { flex:1; text-align:center; min-width:0; }
+  .bp-plane { flex:0 0 min(50px,13vw); color:var(--red); border-bottom:2px dashed var(--gold); margin-bottom:12px; text-align:center; display:flex; align-items:flex-end; justify-content:center; }
+  .bp-plane svg { width:30px; height:30px; display:inline-block; margin-bottom:-13px; background:var(--cream); padding:0 3px; box-sizing:content-box; }
+  .bp-row { text-align:center; margin:0 14px; padding:7px 0 8px; border-top:1px solid #e3d3ae; }
+  .bp-row .val.big { font-size:min(52px,13.3vw); line-height:1; letter-spacing:2px; }
+  .bp-two { display:flex; align-items:flex-end; }
+  .bp-two > div { flex:1; min-width:0; }
+  .bp-two .lab { font-size:min(13.5px,3.5vw); letter-spacing:.3px; }   /* 三格並排，窄手機也不會擠 */
+  .bp-row.bp-two .val { font-size:min(34px,8.6vw); line-height:1.1; }
+  .bp-arrive .val { font-size:min(99px,25.3vw); line-height:1.05; }
+  .bp-arrive .val small { font-size:.4em; font-weight:900; }
+  .bp-route .val { font-size:min(39px,9.6vw); line-height:1.15; }   /* 出發地、目的地同樣大小，才會一樣高 */
+  .bp-city:last-child { flex:0 0 auto; }
+  .bp-arrive { text-align:center; margin:0 14px; padding:8px 0 10px; border-top:1px solid #e3d3ae; }
+  .bp-anote { font-size:min(40px,10vw); font-weight:900; color:var(--ink); margin-top:4px; letter-spacing:0; line-height:1.15; }
+  .bp-artwrap { text-align:center; flex:0 0 auto; }
+  .aname { font-size:12px; letter-spacing:3px; opacity:.9; margin-top:2px; }
+  .bp-stub { display:flex; align-items:center; justify-content:center; gap:16px; margin-top:12px; }
+  .bp-qr { flex:0 0 auto; background:#fff; padding:8px; border-radius:8px; border:1.5px solid var(--gold); }
+  .bp-qr img, .bp-qr canvas { width:min(116px,30vw); height:min(116px,30vw); display:block; }
+  .bp-info { text-align:left; }
+  .bp-info b { display:block; color:var(--red); letter-spacing:5px; font-size:min(46px,11.8vw); line-height:1.1; }
+  .bp-time { font-size:13px; color:var(--sub); margin-top:4px; }
+  .art svg, .art img { width:100%; height:100%; display:block; object-fit:contain; }
+  .tk-title { font-size:min(25px,6.4vw); font-weight:900; line-height:1.35; letter-spacing:1px; }
+  .lab { font-size:12px; color:var(--sub); letter-spacing:4px; margin-bottom:5px; padding-left:4px; }
+  .val { font-size:min(34px,8.8vw); font-weight:900; color:var(--red); white-space:nowrap; }
+  .tk-cut { position:relative; margin:0 22px; border-top:2px dashed var(--gold); }
+  .tk-cut::before, .tk-cut::after { content:""; position:absolute; top:-14px; width:26px; height:26px; border-radius:50%; background:var(--deep); z-index:3; }
+  .tk-cut::before { left:-36px; } .tk-cut::after { right:-36px; }
+  .tk-body { text-align:center; padding:10px 18px 18px; }
+  .tk-num { font-size:min(40vw,164px); font-weight:900; line-height:1; color:var(--red); letter-spacing:4px; padding-left:4px; font-variant-numeric:tabular-nums; }
+  .tk-of { font-size:15px; color:var(--sub); margin:0 0 12px; }
+  .tk-foot { background:var(--red); color:var(--cream); font-size:min(23px,5.9vw); font-weight:900; letter-spacing:6px; padding:11px 0 11px 6px; border-radius:10px; }
+  .slogan { margin-top:6px; font-size:min(17px,4.4vw); font-weight:900; color:#ffd95a; letter-spacing:.5px; line-height:1.4; }
+  .slogan b, #iSlogan b { color:#ffd95a; font-size:1.7em; letter-spacing:2px; margin-left:4px; vertical-align:-2px; }
+  .credit { margin-top:12px; padding-top:9px; border-top:1.5px dashed var(--gold); font-size:14px; font-weight:700; color:var(--sub); letter-spacing:.5px; }
+  #vPhoto { text-align:center; }
+  .shot { max-width:100%; height:auto; display:inline-block; vertical-align:top; border-radius:22px; box-shadow:0 14px 34px rgba(0,0,0,.35); -webkit-touch-callout:default; }
+  .note { text-align:center; color:var(--cream); font-size:17px; font-weight:700; line-height:1.6; margin-top:14px; }
+
+  /* ===== 發放端 ===== */
+  .is-head { text-align:center; color:var(--cream); margin-bottom:8px; }
+  .is-head .t { font-size:min(22px,5.6vw); font-weight:900; letter-spacing:1px; }
+  .is-head .d { font-size:14px; margin-top:3px; opacity:.92; }
+  .panel { background:var(--cream); border-radius:22px; padding:14px 16px 16px; text-align:center; box-shadow:0 14px 34px rgba(0,0,0,.35); transition:background .3s; }
+  .panel.flash { background:#fff0b8; }
+  .remain { display:inline-block; background:var(--red); color:var(--cream); font-weight:700; font-size:min(34px,8.7vw); line-height:1.1; padding:4px 18px; border-radius:99px; white-space:nowrap; }
+  .remain b { font-size:min(64px,16.4vw); margin:0 4px; vertical-align:-5px; }
+  .given { font-size:13px; color:var(--sub); margin-top:5px; }
+  .is-num { font-size:min(64px,16.4vw); font-weight:900; color:var(--red); line-height:1; margin-top:6px; letter-spacing:3px; }
+  #qr { display:inline-block; background:#fff; padding:14px; border-radius:14px; border:2px solid var(--gold); margin:6px 0 4px; }
+  #qr img, #qr canvas { width:min(300px,72vw); height:min(300px,72vw); display:block; }
+  .qrbox { display:inline-block; background:#fff; padding:10px; border-radius:14px; border:2px dashed var(--gold); margin:4px 0 8px; }
+  .qrbox img, .qrbox canvas { width:180px; height:180px; display:block; }
+  .trial { background:#fff3c4; border:1.5px dashed #b7791f; color:#8a5a00; font-size:13px; font-weight:700; line-height:1.6; border-radius:12px; padding:8px 10px; margin-bottom:12px; }
+  .tk.test .tk-foot { background:#6b7280; }
+  .tk.test .tk-num { color:#6b7280; }
+  .hint { font-size:13px; color:var(--sub); }
+  .last { margin-top:12px; font-size:15px; font-weight:700; color:#0f7a4a; min-height:22px; }
+  .msg { font-size:20px; font-weight:800; color:var(--red); margin:30px 0; line-height:1.6; }
+  .err { color:#b91c1c; font-size:13px; margin-top:8px; min-height:18px; }
+  input { width:100%; padding:13px; border:1.5px solid var(--gold); border-radius:12px; font-size:16px; margin-top:12px; font-family:inherit; background:#fff; }
+  .btn { width:100%; border:0; background:var(--red); color:var(--cream); border-radius:12px; padding:14px; font-size:17px; font-weight:700; margin-top:10px; font-family:inherit; }
+  .btn2 { display:block; margin:16px auto 0; border:0; background:transparent; color:rgba(42,28,22,.75); font-size:12px; text-decoration:underline; font-family:inherit; padding:6px; }
+  .log-title { font-size:17px; font-weight:900; color:var(--red); margin-bottom:8px; }
+  .log { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .log th { font-size:12px; color:var(--sub); font-weight:500; padding:6px 4px; border-bottom:1.5px solid var(--gold); }
+  .log td { font-size:20px; font-weight:700; padding:8px 4px; border-bottom:1px solid #eadcb9; }
+  .log td:first-child { color:var(--red); font-size:24px; }
+  .log .empty { font-size:13px; font-weight:400; color:var(--sub); padding:14px 0; border-bottom:0; }
+  .admin { position:fixed; top:10px; right:12px; z-index:9; border:1px solid rgba(42,28,22,.55); background:rgba(255,255,255,.35); color:var(--ink); font-size:12px; padding:5px 12px; border-radius:99px; font-family:inherit; }
+  .pk { border:0; border-radius:8px; padding:8px 10px; font-size:15px; font-weight:700; font-family:inherit; background:var(--red); color:var(--cream); }
+  .pk.on { background:#0f7a4a; }
+  .fl { font-size:min(18px,4.7vw); font-weight:900; color:var(--ink); margin-top:10px; }
+  #gForm input { font-size:min(21px,5.4vw); padding:15px 14px; margin-top:6px; border-width:2px; }
+  .land { font-size:19px; font-weight:700; color:var(--red); line-height:1.7; margin:14px 0 6px; }
+  footer { margin-top:20px; text-align:center; font-size:11px; line-height:1.7; color:var(--cream); }
+</style>
+</head>
+<body>
+<button class="admin hide" id="adminBtn">管理者</button>
+<div class="wrap">
+
+  <!-- ================= 發放端（工作人員的手機） ================= -->
+  <div id="issuer" class="hide">
+    <div class="is-head serif">
+      <div class="t" id="iTitle"></div>
+      <div class="d" id="iWhen"></div>
+      <div class="d hide" id="iSlogan" style="font-weight:900;font-size:min(30px,6.4vw);line-height:1.35"></div>
+    </div>
+
+    <div class="panel hide" id="landCard">
+      <div class="remain" style="font-size:22px;padding:8px 22px">夜襲預約</div>
+      <div class="land" id="gMsg">載入中…</div>
+      <div class="is-num serif hide" id="gCount" style="margin:4px 0 12px"></div>
+      <div class="land hide" id="gPrep" style="margin:0 0 6px">預約請準備<br>Threads 帳號 &amp; Email</div>
+      <div class="hide" id="gForm" style="text-align:left">
+        <div class="fl">① Threads 帳號<span style="font-size:.8em;color:#b91c1c">（不用加 @）</span></div>
+        <input id="gTh" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="31" placeholder="例如 kaoruhsu23">
+        <div class="fl" style="margin-top:16px;padding-top:14px;border-top:1.5px dashed var(--gold)">② Email</div>
+        <input id="gEm" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="例如 name@gmail.com">
+      </div>
+      <button class="btn hide" id="gBtn" style="font-size:22px;padding:18px">我要預約</button>
+      <div class="hint" id="gHint" style="margin-top:12px"></div>
+      <div class="err" id="gErr"></div>
+      <div class="hide" id="gRules" style="text-align:left;margin-top:6px;padding:12px 14px;border:1.5px dashed var(--gold);border-radius:12px;background:#fff8e6"></div>
+    </div>
+
+    <div class="panel hide" id="keyCard">
+      <div class="serif" style="font-size:20px;font-weight:900;color:var(--red)">管理者登入</div>
+      <input id="keyInput" type="password" inputmode="numeric" placeholder="請輸入管理者密碼" autocomplete="off">
+      <button class="btn" id="keyBtn">開始發號</button>
+      <div class="err" id="keyErr"></div>
+    </div>
+
+    <div class="panel hide" id="iCard">
+      <div class="trial hide" id="iTrial"></div>
+      <div id="iLive">
+        <div class="is-num serif" id="iNum"></div>
+        <div class="given" id="iAnimal" style="margin-top:0"></div>
+        <div id="qr"></div><br>
+        <div class="hint">請用手機相機掃描 QR 領取號碼牌<br>領到後會自動換下一號<br>掃不到時：把這支手機螢幕亮度調到最亮，對方手機離遠一點再對焦</div>
+      </div>
+      <div id="iDone" class="hide"><div class="msg serif">號碼牌已全部發完</div></div>
+      <div id="iPhase" class="hide"><div class="msg serif" id="iPhaseMsg"></div></div>
+      <div class="last" id="iLast"></div>
+      <div class="err" id="iErr"></div>
+    </div>
+    <div class="panel hide" id="logCard" style="margin-top:14px">
+      <div class="remain">倒數剩<b id="iRemain">–</b>張</div>
+      <div class="given" id="iGiven" style="margin-bottom:14px"></div>
+      <div class="log-title">預約名單</div>
+      <input id="aQ" inputmode="text" placeholder="輸入座位號、驗證碼或 Threads ID" autocomplete="off" style="margin:0 0 8px">
+      <button class="btn2" id="aRefresh" style="color:var(--sub);margin:0 auto 6px">重新整理名單</button>
+      <table class="log">
+        <thead><tr><th>座位</th><th>驗證碼</th><th>Threads ID</th><th>領取</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+    <div class="panel hide" id="testCard" style="margin-top:14px">
+      <div class="log-title">測試用 QR</div>
+      <div id="qrTest" class="qrbox"></div>
+      <div class="hint">掃這個會拿到「測試票 000」<br>不計入正式張數、不留紀錄，隨時可以玩</div>
+    </div>
+    <button class="btn2 hide" id="testBtn">顯示／隱藏測試用 QR</button>
+    <button class="btn2 hide" id="resetBtn">清空測試紀錄，從 001 重新發號（正式開放後此按鈕會消失）</button>
+  </div>
+
+  <!-- ================= 領號端（民眾掃碼後看到） ================= -->
+  <div id="viewer" class="hide">
+    <div class="panel" id="vMsgCard"><div class="msg serif" id="vMsg">取號中…</div></div>
+
+    <div class="tk bp hide" id="vOk">
+      <div class="tk-top">
+        <div class="bp-head">
+          <div class="bp-brand">
+            <div class="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 12.6c.6-.2.9-.6.9-1.1s-.4-.9-.9-1.1l-6.300-2.000L10.200 2.500H8.300l2.400 5.500-4.900-.300L4.100 5.500H2.600l.900 6.000-.900 6.000h1.500l1.700-2.200 4.900-.300-2.400 5.500h1.900l5.000-5.900z"/></svg><span>TAIWAN</span></div>
+            <div class="tk-tag" id="vTag">313立委補選<br>唯一支持劉方慈</div>
+            <div class="bp-en">BOARDING PASS</div>
+          </div>
+          <div class="bp-artwrap">
+            <div class="art" id="vArt"></div>
+            <div class="aname" id="vAnimal"></div>
+          </div>
+        </div>
+        <div class="tk-title serif" id="vTitle"></div>
+        <div class="slogan hide" id="vSlogan"></div>
+      </div>
+
+      <div class="bp-row serif" style="border-top:0;padding:12px 0 2px">
+        <div class="lab">出發地 FROM</div>
+        <div class="val" id="vPlace" style="font-size:min(43px,11.2vw);line-height:1.15"></div>
+      </div>
+      <div class="bp-route serif" style="justify-content:center;padding-top:4px">
+        <div class="bp-plane"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 12.6c.6-.2.9-.6.9-1.1s-.4-.9-.9-1.1l-6.300-2.000L10.200 2.500H8.300l2.400 5.500-4.900-.300L4.100 5.500H2.600l.900 6.000-.900 6.000h1.500l1.700-2.200 4.900-.300-2.400 5.500h1.900l5.000-5.900z"/></svg></div>
+        <div class="bp-city"><div class="lab">目的地 TO</div><div class="val" id="vDest"></div></div>
+      </div>
+      <div class="bp-row bp-two serif">
+        <div><div class="lab">出發日 DATE</div><div class="val" id="vDate"></div></div>
+        <div><div class="lab">登機門 GATE</div><div class="val" id="vGate"></div></div>
+        <div><div class="lab">起飛 TIME</div><div class="val" id="vEvTime"></div></div>
+      </div>
+      <div class="bp-arrive serif">
+        <div class="lab">飛抵日期 ARRIVAL</div>
+        <div class="val" id="vArrive"></div>
+        <div class="bp-anote" id="vArriveNote"></div>
+      </div>
+
+      <div class="tk-cut"></div>
+
+      <div class="tk-body">
+        <div class="lab">座位 SEAT</div>
+        <div class="tk-num serif" id="vNum"></div>
+        <div class="tk-of" id="vOf"></div>
+        <div class="tk-foot serif" id="vFoot"></div>
+        <div class="bp-stub">
+          <div class="bp-qr" id="vQr"></div>
+          <div class="bp-info">
+            <div class="lab">驗證碼 CODE</div>
+            <b id="vCode"></b>
+            <div class="bp-time" id="vWho" style="font-weight:700;color:var(--ink);word-break:break-all"></div>
+            <div class="bp-time" id="vTime"></div>
+          </div>
+        </div>
+        <div class="credit hide" id="vCredit"></div>
+      </div>
+    </div>
+
+    <div class="hide" id="vPhoto"></div>
+    <button class="btn hide" id="vSave" style="margin-top:14px;background:#ffd95a;color:#1c1c1c;font-size:min(20px,5.2vw);padding:16px">下載登機證圖片</button>
+    <div class="note hide" id="vTip">預約成功！請截圖自己的登機證<br>領取時出示</div>
+    <div class="hide" id="vRules" style="text-align:left;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--cream);color:var(--ink);box-shadow:0 10px 24px rgba(0,0,0,.35)"></div>
+  </div>
+
+  <!-- 預約成功後釘在畫面底部：沒按「我已儲存」不會消失 -->
+  <div class="hide" id="pop" style="position:fixed;left:0;right:0;bottom:0;z-index:20;background:#b91c1c;color:#fff;padding:12px 14px calc(12px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -6px 18px rgba(0,0,0,.5)">
+    <div style="font-size:min(19px,5vw);font-weight:900;line-height:1.4">預約成功！座位 <span id="popNum" style="font-size:1.3em;color:#ffd95a"></span><br>請先截圖，或長按登機證 → 儲存圖片</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" id="popSave" style="margin:0;background:#ffd95a;color:#1c1c1c;font-size:min(18px,4.7vw)">下載圖片</button>
+      <button class="btn" id="popBtn" style="margin:0;background:#fff;color:#b91c1c;font-size:min(18px,4.7vw)">我已儲存</button>
+    </div>
+  </div>
+
+  <footer>
+    <span id="fCredit" style="font-size:15px;font-weight:900;line-height:2"></span><br>
+    系統設計與開發｜北屯Ｉ人阿姨<br>
+    © 2027 AnnieHsu™. All Rights Reserved.<br>
+    版權歸北屯Ｉ人阿姨所有，未經授權，禁止重製、改作或另作他用。
+  </footer>
+</div>
+
+<script>
+/* ★ 後端網址（Apps Script 的 /exec 網址）；重新部署成新網址時改這一行 */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwkQsbejeudQ9bOx4auAviMtfC2rW865uHGkzLC-uNnv7PBD4c6BCcDBOpLOYLXSGBm2g/exec';
+
+const EVENT = {
+  "brand": "",
+  "title": "太平大里0313航班班機",
+  "date": "1/1（五）",
+  "depDate": "1/1",
+  "time": "20:00",
+  "gate": "19:45",
+  "dest": "劉方慈立委",
+  "arriveDate": "2027/3/13",
+  "arriveNote": "太平大里立委補選",
+  "open": "17:00～",
+  "place": "廍興公園",
+  "from": "廍興公園",
+  "total": 95,
+  "unit": "條",
+  "foot": "預約成功・憑券領取",
+  "slogan": "3/13 太平大里立委補選<br>唯一支持<b>劉方慈</b>",
+  "credit": "北屯Ｉ人阿姨｜Threads：@kaoruhsu23",
+  "rules": [
+    "!!預約成功，<br>出示登機證",
+    "說出通關密語「313 立委補選劉方慈！」",
+    "追蹤 4 個 Threads：<br>劉方慈 <a href=\"https://www.threads.com/@crystal_fang_liu\" target=\"_blank\" style=\"color:#1d4ed8\">@crystal_fang_liu</a><br>手燈超人 <a href=\"https://www.threads.com/@ning_02_06\" target=\"_blank\" style=\"color:#1d4ed8\">@ning_02_06</a><br>DORA <a href=\"https://www.threads.com/@dora_6611_\" target=\"_blank\" style=\"color:#1d4ed8\">@dora_6611_</a><br>北屯Ｉ人 <a href=\"https://www.threads.com/@kaoruhsu23\" target=\"_blank\" style=\"color:#1d4ed8\">@kaoruhsu23</a>"
+  ],
+  "animals": [
+    "白面鼯鼠",
+    "石虎",
+    "長鬃山羊",
+    "帝雉",
+    "台灣藍鵲",
+    "台灣黑熊"
+  ],
+  "images": []
+};
+/* 沒填截止時間（open 只寫「14:05～」）就不顯示截止字樣 */
+const END_NOTE = EVENT.open.split('～')[1] ? '（' + EVENT.open.split('～')[1] + ' 截止）' : '';
+/* 正式開放（測試紀錄自動歸零）的時間：有填 live 就用 live，否則用 open 的開始時間 */
+const LIVE_AT = EVENT.live || EVENT.open.split('～')[0];
+/* 網址後面加 #admin 是後台；加 #k=0000-0000 是測試登機證 */
+const HASH = location.hash.slice(1);
+const TOKEN = (new URLSearchParams(HASH).get('k') || '').replace(/[^0-9a-fA-F-]/g, '');
+const ADMIN = /(^|&)admin/.test(HASH) ? '1' : '';
+const BASE = location.href.split('#')[0];
+window.addEventListener('hashchange', () => location.reload());
+
+const $ = id => document.getElementById(id);
+const pad = (n, w) => String(n).padStart(w, '0');
+const fmt = t => { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2); };
+const show = (id, on) => $(id).classList.toggle('hide', !on);
+const ls = {
+  get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+async function api(body) {
+  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+const token = TOKEN;
+$('fCredit').textContent = EVENT.credit || '';
+
+/* 六獸迷你可愛版（簡單日系 Q 版小圖，放在黃底上）。順序對應號碼 1～6，之後每 6 號循環 */
+const C = '#2a1c16', G = '#8f1414';
+const ART = [
+  /* 1 白面鼯鼠 */
+  '<svg viewBox="0 0 120 80"><ellipse cx="90" cy="42" rx="14" ry="25" transform="rotate(14 90 42)" fill="#c2a283" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="58" cy="63" rx="16" ry="12" fill="#9c7b5e" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="58" cy="65" rx="9" ry="8" fill="#fff5e6"/><circle cx="40" cy="18" r="6.5" fill="#9c7b5e" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="72" cy="18" r="6.5" fill="#9c7b5e" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="40" cy="18" r="3" fill="#ffc2c7"/><circle cx="72" cy="18" r="3" fill="#ffc2c7"/><circle cx="56" cy="36" r="22" fill="#9c7b5e" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="56" cy="41" rx="16" ry="13" fill="#fff5e6"/><ellipse cx="56" cy="41.500" rx="2.2" ry="1.600" fill="#e88a93"/><circle cx="47" cy="38" r="2.6" fill="#2a1c16"/><circle cx="65" cy="38" r="2.6" fill="#2a1c16"/><ellipse cx="41" cy="44" rx="4" ry="2.5" fill="#ff9aa2" opacity=".85"/><ellipse cx="71" cy="44" rx="4" ry="2.5" fill="#ff9aa2" opacity=".85"/><path d="M52 45q2 3 4 0q2 3 4 0" fill="none" stroke="#4a3426" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  /* 2 石虎 */
+  '<svg viewBox="0 0 120 80"><path d="M44 66q-26 2-22-22" fill="none" stroke="#4a3426" stroke-width="11" stroke-linecap="round"/><path d="M44 66q-26 2-22-22" fill="none" stroke="#e8b565" stroke-width="6.500" stroke-linecap="round"/><path d="M40 66q-22 1-18-20" fill="none" stroke="#6b4423" stroke-width="6.500" stroke-dasharray="3 7"/><ellipse cx="60" cy="64" rx="17" ry="11.500" fill="#e8b565" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="49" cy="63" r="2" fill="#6b4423"/><circle cx="58" cy="68" r="2" fill="#6b4423"/><circle cx="68" cy="64" r="2" fill="#6b4423"/><circle cx="73" cy="69" r="2" fill="#6b4423"/><circle cx="62" cy="60" r="2" fill="#6b4423"/><path d="M42 25L39 7 56 16Z" fill="#e8b565" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78 25L81 7 64 16Z" fill="#e8b565" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M44 19l-1-6 6 3z" fill="#ffc2c7"/><path d="M76 19l1-6-6 3z" fill="#ffc2c7"/><circle cx="60" cy="36" r="22" fill="#e8b565" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="45" rx="11" ry="7.500" fill="#fff5e6"/><path d="M56 17l1 10M64 17l-1 10" stroke="#fff5e6" stroke-width="2.600" stroke-linecap="round"/><path d="M52 18l1 7M68 18l-1 7" stroke="#6b4423" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="30" r="1.800" fill="#6b4423"/><circle cx="77" cy="30" r="1.800" fill="#6b4423"/><path d="M58 42h4l-2 2.500z" fill="#e88a93"/><circle cx="51" cy="38" r="2.6" fill="#2a1c16"/><circle cx="69" cy="38" r="2.6" fill="#2a1c16"/><ellipse cx="45" cy="44" rx="4" ry="2.5" fill="#ff9aa2" opacity=".85"/><ellipse cx="75" cy="44" rx="4" ry="2.5" fill="#ff9aa2" opacity=".85"/><path d="M56 45q2 3 4 0q2 3 4 0" fill="none" stroke="#4a3426" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  /* 3 長鬃山羊 */
+  '<svg viewBox="0 0 120 80"><ellipse cx="60" cy="66" rx="17" ry="11" fill="#7a5c44" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="65" rx="8" ry="6" fill="#e9cfa3"/><path d="M51 19q-2-11-11-14M69 19q2-11 11-14" fill="none" stroke="#4a3426" stroke-width="4.500" stroke-linecap="round"/><ellipse cx="36" cy="30" rx="9" ry="5" transform="rotate(-22 36 30)" fill="#8a6a4f" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="84" cy="30" rx="9" ry="5" transform="rotate(22 84 30)" fill="#8a6a4f" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="38" rx="21" ry="22" fill="#8a6a4f" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="48" rx="11" ry="8" fill="#e9cfa3"/><ellipse cx="60" cy="44.500" rx="3" ry="2" fill="#4a3426"/><circle cx="51" cy="38" r="2.6" fill="#2a1c16"/><circle cx="69" cy="38" r="2.6" fill="#2a1c16"/><ellipse cx="45" cy="44" rx="4" ry="2.5" fill="#ff9aa2" opacity=".85"/><ellipse cx="75" cy="44" rx="4" ry="2.5" fill="#ff9aa2" opacity=".85"/><path d="M56 45q2 3 4 0q2 3 4 0" fill="none" stroke="#4a3426" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  /* 4 帝雉 */
+  '<svg viewBox="0 0 120 80"><path d="M70 44L113 20 117 29 76 60Z" fill="#1d2a5c" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M83 40l5 9M93 34l5 9M103 28l5 9" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M52 64v10M62 64v10" stroke="#e58a5a" stroke-width="3" stroke-linecap="round"/><ellipse cx="56" cy="48" rx="22" ry="18" fill="#1d2a5c" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="38" cy="31" r="13" fill="#1d2a5c" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="50" rx="12" ry="8" fill="#31428c"/><path d="M53 48q7 5 14 0M55 53q5 3 10 0" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/><path d="M27 28L16 32 27 36Z" fill="#f2c14e" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36" cy="31" r="6.500" fill="#e23b3b"/><circle cx="36" cy="31" r="2.600" fill="#2a1c16"/><circle cx="35.200" cy="30.200" r=".9" fill="#fff"/><ellipse cx="44" cy="39" rx="3.500" ry="2.200" fill="#ff9aa2" opacity=".85"/></svg>',
+  /* 5 台灣藍鵲 */
+  '<svg viewBox="0 0 120 80"><path d="M68 40L114 62 110 72 66 56Z" fill="#3b7bd6" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M86 52l-3 9M96 57l-3 9" stroke="#fff" stroke-width="2.800" stroke-linecap="round"/><path d="M106 60l6 3-3 7-6-2z" fill="#fff"/><path d="M50 60v10M59 60v10" stroke="#e23b3b" stroke-width="3" stroke-linecap="round"/><ellipse cx="54" cy="46" rx="20" ry="16" fill="#3b7bd6" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="52" rx="11" ry="7" fill="#cfe3fb"/><path d="M56 40q12 2 16 10q-10 4-18-2z" fill="#2a5fb0"/><circle cx="38" cy="30" r="13" fill="#262626" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M27 27L15 32 27 35Z" fill="#e23b3b" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="36" cy="29" r="3.600" fill="#ffe08a"/><circle cx="36" cy="29" r="2" fill="#111"/><ellipse cx="43" cy="37" rx="3.500" ry="2.200" fill="#ff9aa2" opacity=".85"/></svg>',
+  /* 6 台灣黑熊 */
+  '<svg viewBox="0 0 120 80"><ellipse cx="60" cy="66" rx="20" ry="12" fill="#2b2b2b" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M48 60L60 70 72 60" fill="none" stroke="#fff5e6" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="41" cy="17" r="8" fill="#2b2b2b" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="79" cy="17" r="8" fill="#2b2b2b" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="41" cy="17" r="3.800" fill="#7a625a"/><circle cx="79" cy="17" r="3.800" fill="#7a625a"/><circle cx="60" cy="36" r="23" fill="#2b2b2b" stroke="#4a3426" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="60" cy="45" rx="11" ry="8" fill="#e9cfa3"/><ellipse cx="60" cy="41.500" rx="3.500" ry="2.400" fill="#2a1c16"/><circle cx="51" cy="37" r="2.6" fill="#fff"/><circle cx="69" cy="37" r="2.6" fill="#fff"/><ellipse cx="45" cy="43" rx="4" ry="2.5" fill="#ff9aa2" opacity=".85"/><ellipse cx="75" cy="43" rx="4" ry="2.5" fill="#ff9aa2" opacity=".85"/><path d="M56 44q2 3 4 0q2 3 4 0" fill="none" stroke="#4a3426" stroke-width="1.8" stroke-linecap="round"/></svg>'
+];
+/* 把號碼牌轉成一張圖片，讓對方長按就能存進相簿；轉不成功就維持原本畫面（仍可截圖） */
+function toPhoto() {
+  if (!window.html2canvas) return;
+  html2canvas($('vOk'), { scale: 3, backgroundColor: '#0b0b0b', useCORS: true, logging: false }).then(canvas => {
+    const img = new Image();
+    img.className = 'shot';
+    img.alt = '電子號碼牌';
+    img.src = canvas.toDataURL('image/png');
+    /* 盡量縮到一個畫面內，但最窄不小於螢幕寬的 82%，字和 QR 才不會太小（超出的部分往下滑） */
+    const full = $('viewer').clientWidth;
+    const fit = (window.innerHeight - 20) * canvas.width / canvas.height;
+    img.style.width = Math.round(Math.max(full * 0.82, Math.min(full, fit))) + 'px';
+    $('vPhoto').innerHTML = '';
+    $('vPhoto').appendChild(img);
+    show('vOk', false); show('vPhoto', true);
+    /* 下載按鈕：Android 多半可以直接下載；iPhone 或被擋時，改用長按圖片或截圖 */
+    $('vSave').onclick = () => {
+      try { const a = document.createElement('a'); a.href = img.src; a.download = 'boarding-pass-' + $('vNum').textContent + '.png'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+      $('vTip').innerHTML = '如果沒有開始下載：請長按上面的登機證圖片 → 儲存圖片<br>或直接截圖，領取時出示';
+    };
+    show('vSave', true);
+    $('vTip').innerHTML = '預約成功！請截圖自己的登機證<br>（或長按圖片儲存），領取時出示';
+  }).catch(() => {});
+}
+
+/* 今天登機必要條件：預約頁和預約成功後的登機證下方都會顯示 */
+const RULES_HTML = (EVENT.rules && EVENT.rules.length)
+  ? '<div style="font-weight:900;font-size:min(19px,5vw);color:var(--red);text-align:center;margin-bottom:6px">今天登機必要條件</div>'
+    + EVENT.rules.map((t, i) => t.indexOf('!!') === 0
+        ? '<div style="font-size:min(32px,8.4vw);font-weight:900;line-height:1.25;color:#b91c1c;padding-left:1.7em;text-indent:-1.7em;margin:2px 0 8px">' + (i + 1) + '．' + t.slice(2) + '</div>'
+        : '<div style="font-size:min(16px,4.2vw);font-weight:700;line-height:1.75;padding-left:1.7em;text-indent:-1.7em">' + (i + 1) + '．' + t + '</div>').join('')
+    + '<div class="hint" style="text-align:center;margin-top:6px">' + EVENT.rules.length + ' 項皆須完成，登機時現場檢核</div>'
+  : '';
+
+const animalIndex = n => (((Number(n) - 1) % ART.length) + ART.length) % ART.length;
+
+/* 顯示號碼牌（掃碼領到、或用同一支手機找回時都走這裡） */
+function showTicket(d) {
+  document.title = EVENT.title + ' 號碼牌 ' + pad(d.num, 3);
+  $('vTitle').innerHTML = (EVENT.brand ? EVENT.brand + ' ×<br>' : '') + EVENT.title;
+  $('vDate').textContent = EVENT.depDate || EVENT.date;
+  $('vEvTime').textContent = EVENT.time || (t => pad(t.getHours(), 2) + ':' + pad(t.getMinutes(), 2))(new Date(d.time));   /* 沒填就顯示預約成功的時間 */
+  $('vGate').textContent = EVENT.gate || '';
+  $('vPlace').textContent = EVENT.from || EVENT.place;
+  $('vDest').textContent = EVENT.dest || '';
+  /* 飛抵日期放大 1.5 倍：年份縮小、月日放大，才塞得進票面寬度 */
+  $('vArrive').innerHTML = (EVENT.arriveDate || '').replace(/^(\d{4}\/)/, '<small>$1</small>');
+  $('vArriveNote').textContent = EVENT.arriveNote || '';
+  const ai = animalIndex(d.num);
+  const img = (EVENT.images || [])[ai];
+  $('vArt').innerHTML = img ? '<img src="' + img + '" alt="">' : ART[ai];
+  $('vAnimal').textContent = (EVENT.animals || [])[ai] || '';
+  $('vNum').textContent = pad(d.num, 3);
+  $('vOf').textContent = '';   /* 不顯示總量與剩餘張數 */
+  $('vFoot').textContent = EVENT.foot;
+  if (d.trial) {
+    $('vTag').textContent = '測試票';
+    $('vOf').textContent = '測試期間發出・' + LIVE_AT + ' 正式開放後失效';
+    $('vFoot').textContent = '測試票・不可領取';
+    $('vTip').textContent = '這是測試票，不能領取';
+  }
+  if (d.test) {
+    $('vOk').classList.add('test');
+    $('vOf').textContent = '這是測試票，不計入正式張數';
+    $('vFoot').textContent = '測試票・不可領取';
+  }
+  $('vCode').textContent = String(d.code || token).slice(0, 3).toUpperCase();
+  $('vWho').textContent = d.th ? '@' + d.th : '';
+  $('vTime').textContent = '預約時間 ' + fmt(d.time);
+  /* 號碼牌上的 QR：內容只有「號碼＋驗證碼」這幾個字，圖樣簡單、手機一掃就讀得到 */
+  $('vQr').innerHTML = '';
+  new QRCode($('vQr'), { text: 'NO.' + pad(d.num, 3) + ' ' + $('vCode').textContent, width: 276, height: 276, correctLevel: QRCode.CorrectLevel.M });
+  if (EVENT.slogan) { $('vSlogan').innerHTML = EVENT.slogan; show('vSlogan', true); }
+  if (EVENT.credit) { $('vCredit').textContent = EVENT.credit; show('vCredit', true); }
+  if (RULES_HTML && !d.test) { $('vRules').innerHTML = RULES_HTML; show('vRules', true); }
+  show('vMsgCard', false); show('vOk', true); show('vTip', true);
+  const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  ready.then(() => setTimeout(toPhoto, 600));
+}
+
+if (token) {
+  /* ---------- 領號端 ---------- */
+  show('viewer', true);
+  let dev = ls.get('ticket0101b.dev');
+  if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set('ticket0101b.dev', dev); }
+
+  api({ action: 'claim', token, dev }).then(d => {
+    if (!d.ok) {
+      $('vMsg').textContent =
+        d.reason === 'used' ? '這個 QR 已被領取，請發放者出示新的 QR 再掃一次' :
+        d.reason === 'invalid' ? '這個 QR 已失效，請重新掃描' :
+        d.reason === 'after' ? '號碼牌發放已結束' + END_NOTE : '取號失敗，請重新掃描';
+      return;
+    }
+    showTicket(d);
+  }).catch(() => { $('vMsg').textContent = '連線失敗，請重新整理再試一次'; });
+
+} else if (ADMIN) {
+  /* ---------- 後台（網址加 ?admin=1，輸入密碼）：看預約名單、核對登機證、標記已領取 ---------- */
+  show('issuer', true);
+  $('iTitle').textContent = EVENT.title + '｜後台';
+  $('iWhen').textContent = '核對登機證上的座位、驗證碼與 Threads ID';
+  $('keyBtn').textContent = '進入後台';
+  let key = ls.get('ticket0101b.key') || '', rows = [];
+  function draw() {
+    const q = $('aQ').value.trim().toUpperCase();
+    const list = rows.filter(r => !q || pad(r.num, 3).indexOf(q) >= 0 || r.code.toUpperCase().indexOf(q) >= 0 || String(r.th || '').toUpperCase().indexOf(q.replace(/^@/, '')) >= 0);
+    $('logBody').innerHTML = list.length
+      ? list.map(r => '<tr><td>' + pad(r.num, 3) + '</td><td>' + r.code + '</td><td style="font-size:13px;word-break:break-all">' + (r.th ? '@' + r.th : '') + '</td><td><button class="pk' + (r.picked ? ' on' : '') + '" data-n="' + r.num + '">' + (r.picked ? '已領' : '領取') + '</button></td></tr>').join('')
+      : '<tr><td colspan="4" class="empty">' + (rows.length ? '查不到，請確認座位號、驗證碼或 Threads ID' : '還沒有人預約') + '</td></tr>';
+  }
+  function load(action, num) {
+    api({ action: action || 'list', key, num }).then(d => {
+      if (!d || !d.ok) {
+        show('logCard', false); show('keyCard', true);
+        $('keyErr').textContent = (d && d.reason === 'auth') ? (key ? '密碼不正確' : '') : '後端錯誤，請再試一次';
+        return;
+      }
+      show('keyCard', false); show('logCard', true);
+      rows = d.rows; $('iRemain').textContent = d.left;
+      $('iGiven').textContent = '已預約 ' + rows.length + ' / ' + d.total + '・已領取 ' + rows.filter(r => r.picked).length
+        + ((d.fullAt && d.fullAt >= d.openAt) ? '・開放後 ' + (Math.round((d.fullAt - d.openAt) / 100) / 10) + ' 秒額滿' : '');
+      draw();
+    }).catch(() => { $('keyErr').textContent = '連線失敗，請再試一次'; });
+  }
+  $('keyBtn').onclick = () => { key = $('keyInput').value.trim(); ls.set('ticket0101b.key', key); $('keyErr').textContent = '連線中…'; load(); };
+  $('aQ').oninput = draw;
+  $('aRefresh').onclick = () => load();
+  $('logBody').onclick = e => { const b = e.target.closest('.pk'); if (b) { b.disabled = true; b.textContent = '…'; load('mark', Number(b.dataset.n)); } };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && key) load(); });
+  if (key) load(); else show('keyCard', true);
+
+} else {
+  /* ---------- 線上預約（民眾直接開網址） ---------- */
+  show('issuer', true); show('landCard', true);
+  $('iTitle').textContent = EVENT.title;
+  $('iWhen').innerHTML = EVENT.date + ' ' + EVENT.open.split('～')[0] + ' 開放預辦登機<br><b style="font-size:1.9em;line-height:1.4">出發地｜' + EVENT.place + '</b><br><b style="font-size:min(28px,6.6vw);line-height:1.4">登機門 ' + EVENT.gate + '・起飛 ' + EVENT.time + '</b>';
+  if (EVENT.slogan) { $('iSlogan').innerHTML = EVENT.slogan; show('iSlogan', true); }
+  $('gHint').innerHTML = '限量 ' + EVENT.total + ' ' + EVENT.unit + '，搶完為止<br>一個 Threads 帳號、一支手機限預約一次<br>預約成功會出現登機證，請截圖自己的登機證';
+  if (RULES_HTML) { $('gRules').innerHTML = RULES_HTML; show('gRules', true); }
+  let dev = ls.get('ticket0101b.dev');
+  if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set('ticket0101b.dev', dev); }
+  let offset = 0, openAt = 0, timer = null, grabbing = false, done = false;
+  const two = n => pad(n, 2);
+
+  function pass(d, fresh) {
+    done = true;
+    if (timer) clearTimeout(timer); show('issuer', false); show('viewer', true); showTicket(d);
+    /* 預約成功：直接跳到登機證畫面，底部釘一條紅色提醒，要按「我已儲存」並確認才會消失 */
+    if (fresh) { $('popNum').textContent = pad(d.num, 3); show('pop', true); $('viewer').style.paddingBottom = '150px'; }
+    window.scrollTo(0, 0);
+  }
+  $('popSave').onclick = () => { if (!$('vSave').classList.contains('hide')) $('vSave').click(); else $('vTip').innerHTML = '圖片準備中，請先直接截圖'; };
+  $('popBtn').onclick = () => {
+    if (!confirm('確定已經截圖或儲存登機證了嗎？\n沒有存到，登機時無法出示。')) return;
+    show('pop', false); $('viewer').style.paddingBottom = '';
+  };
+  function full(d) {
+    done = true;
+    const took = (d && d.fullAt && openAt && d.fullAt >= openAt) ? Math.round((d.fullAt - openAt) / 100) / 10 : 0;
+    if (timer) clearTimeout(timer);
+    show('gCount', false); show('gBtn', false); show('gForm', false); show('gPrep', false);
+    show('gHint', false); show('gRules', false); $('gErr').textContent = '';
+    $('landCard').style.background = '#8b8f97';   /* 額滿：整塊變灰底 */
+    $('gMsg').innerHTML = '<div style="font-size:min(72px,18vw);font-weight:900;color:#fff;line-height:1.15;margin:14px 0 6px;letter-spacing:2px">預約額滿</div><div style="color:#fff;font-size:min(20px,5vw)">' + EVENT.total + ' ' + EVENT.unit + '已全數預約完畢，謝謝大家！</div>'
+      + (took ? '<div style="color:#fff;font-size:min(24px,6.2vw);font-weight:900;margin-top:10px">開放後 ' + took + ' 秒額滿</div>' : '');
+  }
+  function resetBtn() { grabbing = false; $('gBtn').disabled = false; $('gBtn').textContent = '我要預約'; }
+  /* 倒數用伺服器時間校正，手機時間不準也沒關係 */
+  function tick() {
+    const left = openAt - (Date.now() + offset);
+    if (left > 0) {
+      const s = Math.ceil(left / 1000);
+      $('gMsg').textContent = '預辦登機倒數';
+      $('gCount').textContent = s + ' 秒';
+      show('gCount', true); show('gBtn', false); show('gPrep', true); show('gForm', false);   /* 還沒開放：不能填 */
+      timer = setTimeout(tick, 250);
+    } else {
+      if (!watching) openTick();
+      show('gCount', false); show('gBtn', true); show('gPrep', false); show('gForm', true);
+      if (!watching) { watching = true; setTimeout(watch, 4000 + Math.random() * 4000); }
+    }
+  }
+  /* 開放後每 8～12 秒自動更新一次「剩幾個」，額滿會自動變成額滿畫面
+     （刻意不做每 1～3 秒更新：所有人同時一直問，Google 後端會塞住，反而讓大家搶不到） */
+  let watching = false, leftN = null;
+  /* 開放後每秒更新「已開放幾秒」（手機自己算，不連線） */
+  function openTick() {
+    if (done) return;
+    const sec = Math.max(0, Math.floor((Date.now() + offset - openAt) / 1000));
+    $('gMsg').innerHTML = '開放預辦登機中！<br><span style="font-size:.85em">已開放 ' + sec + ' 秒' + (leftN !== null ? '・剩 ' + leftN + ' 個' : '') + '</span>';
+    setTimeout(openTick, 1000);
+  }
+  function watch() {
+    const again = () => setTimeout(watch, 8000 + Math.random() * 4000);
+    if (done) return;
+    if (grabbing || document.hidden) { again(); return; }
+    api({ action: 'status', dev }).then(d => {
+      if (done || grabbing) { if (!done) again(); return; }
+      if (d && d.ok && d.mine) { pass(d.mine); return; }
+      if (d && d.ok && d.left <= 0) { full(d); return; }
+      if (d && d.ok) leftN = d.left;
+      again();
+    }).catch(again);
+  }
+  function load(n) {
+    api({ action: 'status', dev }).then(d => {
+      if (!d || !d.ok) throw 0;
+      if (d.mine) { pass(d.mine); return; }
+      offset = d.now - Date.now(); openAt = d.openAt;
+      leftN = d.left;
+      if (d.phase === 'open' && d.left <= 0) { full(d); return; }
+      tick();
+    }).catch(() => {
+      if (n < 6) setTimeout(() => load(n + 1), 1200 + Math.random() * 1800);
+      else $('gMsg').textContent = '連線失敗，請重新整理再試一次';
+    });
+  }
+  /* 人多時後端會忙線：自動重試幾次，不用一直按 */
+  /* Threads 帳號欄：打了 @ 或空白會自動拿掉 */
+  $('gTh').oninput = () => { const v = $('gTh').value.replace(/[@＠ 　]/g, ''); if (v !== $('gTh').value) $('gTh').value = v; };
+  $('gTh').value = ls.get('ticket0101b.th') || ''; $('gEm').value = ls.get('ticket0101b.em') || '';
+  function grab(n) {
+    const th = $('gTh').value.trim().replace(/^@+/, '').toLowerCase(), em = $('gEm').value.trim();
+    if (!/^[a-z0-9._]{1,30}$/.test(th)) { $('gErr').textContent = '請填 Threads ID（只有英文、數字、點和底線，不用加 @）'; $('gTh').focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $('gErr').textContent = '請填正確的 Email'; $('gEm').focus(); return; }
+    ls.set('ticket0101b.th', th); ls.set('ticket0101b.em', em);
+    grabbing = true; $('gBtn').disabled = true; $('gBtn').textContent = '預約中，請稍候…'; $('gErr').textContent = '';
+    api({ action: 'grab', dev, th, em }).then(d => {
+      if (d && d.ok) { pass(d, true); return; }
+      if (d && d.reason === 'full') { full(d); return; }
+      if (d && d.reason === 'dup') { resetBtn(); $('gErr').textContent = '這個 Threads 帳號已經預約過了。如果是你本人，現場請工作人員用 Threads ID 查詢'; return; }
+      if (d && d.reason === 'input') { resetBtn(); $('gErr').textContent = '請確認 Threads ID 和 Email 有填對'; return; }
+      if (d && d.reason === 'before') { offset = d.now - Date.now(); openAt = d.openAt; resetBtn(); tick(); return; }
+      throw 0;
+    }).catch(() => {
+      if (n < 20) { $('gBtn').textContent = '排隊中，請不要離開…'; setTimeout(() => grab(n + 1), 700 + Math.random() * 1800); }
+      else { resetBtn(); $('gErr').textContent = '現在人很多，請再按一次'; }
+    });
+  }
+  $('gBtn').onclick = () => { if (!grabbing) grab(0); };
+  load(0);
+}
+</script>
+</body>
+</html>
