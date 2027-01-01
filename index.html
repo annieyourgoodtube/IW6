@@ -138,11 +138,8 @@
         <input id="gEm" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="例如 name@gmail.com">
       </div>
       <button class="btn hide" id="gBtn" style="font-size:22px;padding:18px">我要預約</button>
-      <div class="hint" id="gHint" style="margin-top:12px"></div>
-      <div class="err" id="gErr"></div>
-      <div class="hide" id="gRules" style="text-align:left;margin-top:6px;padding:12px 14px;border:1.5px dashed var(--gold);border-radius:12px;background:#fff8e6"></div>
-      <div id="qBox" style="margin-top:14px;padding:12px 12px 4px;border-radius:14px;background:#fff8e6;border:1.5px dashed var(--gold)">
-        <button class="btn" id="qOpen" style="margin:0 0 8px;background:#fff;color:var(--ink);border:2px solid var(--ink);font-size:min(17px,4.5vw);padding:12px">已預約成功？查詢我的登機證</button>
+      <div id="qBox" style="margin-top:10px">
+        <button class="btn" id="qOpen" style="margin:0 0 8px;background:#1d4ed8;color:#fff;font-size:min(18px,4.7vw);padding:14px">已預約成功？查詢我的登機證</button>
         <div class="hide" id="qForm" style="text-align:left">
           <div class="fl">預約時填的 Threads 帳號</div>
           <input id="qTh" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="31" placeholder="例如 kaoruhsu23">
@@ -152,6 +149,9 @@
           <div class="err" id="qErr"></div>
         </div>
       </div>
+      <div class="hint" id="gHint" style="margin-top:12px"></div>
+      <div class="err" id="gErr"></div>
+      <div class="hide" id="gRules" style="text-align:left;margin-top:6px;padding:12px 14px;border:1.5px dashed var(--gold);border-radius:12px;background:#fff8e6"></div>
     </div>
 
     <div class="panel hide" id="keyCard">
@@ -548,13 +548,7 @@ if (token) {
      （刻意不做每 1～3 秒更新：所有人同時一直問，Google 後端會塞住，反而讓大家搶不到） */
   let watching = false, leftN = null;
   function setLeft(n) { leftN = n; $('gLeftN').textContent = n; show('gLeft', true); }   /* 大字顯示剩餘席次 */
-  /* 開放後每秒更新「已開放幾秒」（手機自己算，不連線） */
-  function openTick() {
-    if (done) return;
-    const sec = Math.max(0, Math.floor((Date.now() + offset - openAt) / 1000));
-    $('gMsg').innerHTML = '開放預辦登機中！<br><span style="font-size:.85em">已開放 ' + sec + ' 秒' + '' + '</span>';
-    setTimeout(openTick, 1000);
-  }
+  function openTick() { if (!done) $('gMsg').textContent = '開放預辦登機中！'; }   /* 不顯示已開放多久 */
   function watch() {
     const again = () => setTimeout(watch, 8000 + Math.random() * 4000);
     if (done) return;
