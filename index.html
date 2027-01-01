@@ -104,7 +104,7 @@
   .log td { font-size:20px; font-weight:700; padding:8px 4px; border-bottom:1px solid #eadcb9; }
   .log td:first-child { color:var(--red); font-size:24px; }
   .log .empty { font-size:13px; font-weight:400; color:var(--sub); padding:14px 0; border-bottom:0; }
-  .admin { position:fixed; top:10px; right:12px; z-index:9; border:1px solid rgba(42,28,22,.55); background:rgba(255,255,255,.35); color:var(--ink); font-size:12px; padding:5px 12px; border-radius:99px; font-family:inherit; }
+  .admin { position:absolute; top:6px; right:8px; z-index:9; border:1px solid rgba(251,243,223,.6); background:rgba(0,0,0,.35); color:var(--cream); font-size:12px; padding:4px 10px; border-radius:99px; font-family:inherit; }
   .pk { border:0; border-radius:8px; padding:8px 10px; font-size:15px; font-weight:700; font-family:inherit; background:var(--red); color:var(--cream); }
   .pk.on { background:#0f7a4a; }
   .fl { font-size:min(18px,4.7vw); font-weight:900; color:var(--ink); margin-top:10px; }
@@ -114,7 +114,7 @@
 </style>
 </head>
 <body>
-<button class="admin hide" id="adminBtn">管理者</button>
+<button class="admin hide" id="adminBtn">機長</button>
 <div class="wrap">
 
   <!-- ================= 發放端（工作人員的手機） ================= -->
@@ -127,6 +127,7 @@
 
     <div class="panel hide" id="landCard">
       <div class="remain" style="font-size:22px;padding:8px 22px">夜襲預約</div>
+      <div class="hide" id="gLeft" style="font-size:min(22px,5.6vw);font-weight:900;color:#b91c1c;margin-top:10px;line-height:1.1">剩餘 <b id="gLeftN" style="font-size:2em">–</b> 席</div>
       <div class="land" id="gMsg">載入中…</div>
       <div class="is-num serif hide" id="gCount" style="margin:4px 0 12px"></div>
       <div class="land hide" id="gPrep" style="margin:0 0 6px">預約請準備<br>Threads 帳號 &amp; Email</div>
@@ -143,7 +144,7 @@
     </div>
 
     <div class="panel hide" id="keyCard">
-      <div class="serif" style="font-size:20px;font-weight:900;color:var(--red)">管理者登入</div>
+      <div class="serif" style="font-size:20px;font-weight:900;color:var(--red)">機長（管理人）登入</div>
       <input id="keyInput" type="password" inputmode="numeric" placeholder="請輸入管理者密碼" autocomplete="off">
       <button class="btn" id="keyBtn">開始發號</button>
       <div class="err" id="keyErr"></div>
@@ -445,7 +446,7 @@ if (token) {
 } else if (ADMIN) {
   /* ---------- 後台（網址加 ?admin=1，輸入密碼）：看預約名單、核對登機證、標記已領取 ---------- */
   show('issuer', true);
-  $('iTitle').textContent = EVENT.title + '｜後台';
+  $('iTitle').textContent = EVENT.title + '｜機長後台';
   $('iWhen').textContent = '核對登機證上的座位、驗證碼與 Threads ID';
   $('keyBtn').textContent = '進入後台';
   let key = ls.get('ticket0101b.key') || '', rows = [];
@@ -480,6 +481,9 @@ if (token) {
 } else {
   /* ---------- 線上預約（民眾直接開網址） ---------- */
   show('issuer', true); show('landCard', true);
+  /* 右上角「機長」＝管理人入口，點了進後台（要輸入密碼） */
+  show('adminBtn', true);
+  $('adminBtn').onclick = () => { if (typeof google === 'undefined') location.hash = 'admin'; else window.open(BASE + '?admin=1', '_top'); };
   $('iTitle').textContent = EVENT.title;
   $('iWhen').innerHTML = EVENT.date + ' ' + EVENT.open.split('～')[0] + ' 開放預辦登機<br><b style="font-size:1.9em;line-height:1.4">出發地｜' + EVENT.place + '</b><br><b style="font-size:min(28px,6.6vw);line-height:1.4">登機門 ' + EVENT.gate + '・起飛 ' + EVENT.time + '</b>';
   if (EVENT.slogan) { $('iSlogan').innerHTML = EVENT.slogan; show('iSlogan', true); }
@@ -507,7 +511,7 @@ if (token) {
     const took = (d && d.fullAt && openAt && d.fullAt >= openAt) ? Math.round((d.fullAt - openAt) / 100) / 10 : 0;
     if (timer) clearTimeout(timer);
     show('gCount', false); show('gBtn', false); show('gForm', false); show('gPrep', false);
-    show('gHint', false); show('gRules', false); $('gErr').textContent = '';
+    show('gHint', false); show('gRules', false); show('gLeft', false); $('gErr').textContent = '';
     $('landCard').style.background = '#8b8f97';   /* 額滿：整塊變灰底 */
     $('gMsg').innerHTML = '<div style="font-size:min(72px,18vw);font-weight:900;color:#fff;line-height:1.15;margin:14px 0 6px;letter-spacing:2px">預約額滿</div><div style="color:#fff;font-size:min(20px,5vw)">' + EVENT.total + ' ' + EVENT.unit + '已全數預約完畢，謝謝大家！</div>'
       + (took ? '<div style="color:#fff;font-size:min(24px,6.2vw);font-weight:900;margin-top:10px">開放後 ' + took + ' 秒額滿</div>' : '');
@@ -531,11 +535,12 @@ if (token) {
   /* 開放後每 8～12 秒自動更新一次「剩幾個」，額滿會自動變成額滿畫面
      （刻意不做每 1～3 秒更新：所有人同時一直問，Google 後端會塞住，反而讓大家搶不到） */
   let watching = false, leftN = null;
+  function setLeft(n) { leftN = n; $('gLeftN').textContent = n; show('gLeft', true); }   /* 大字顯示剩餘席次 */
   /* 開放後每秒更新「已開放幾秒」（手機自己算，不連線） */
   function openTick() {
     if (done) return;
     const sec = Math.max(0, Math.floor((Date.now() + offset - openAt) / 1000));
-    $('gMsg').innerHTML = '開放預辦登機中！<br><span style="font-size:.85em">已開放 ' + sec + ' 秒' + (leftN !== null ? '・剩 ' + leftN + ' 個' : '') + '</span>';
+    $('gMsg').innerHTML = '開放預辦登機中！<br><span style="font-size:.85em">已開放 ' + sec + ' 秒' + '' + '</span>';
     setTimeout(openTick, 1000);
   }
   function watch() {
@@ -546,7 +551,7 @@ if (token) {
       if (done || grabbing) { if (!done) again(); return; }
       if (d && d.ok && d.mine) { pass(d.mine); return; }
       if (d && d.ok && d.left <= 0) { full(d); return; }
-      if (d && d.ok) leftN = d.left;
+      if (d && d.ok) setLeft(d.left);
       again();
     }).catch(again);
   }
@@ -555,7 +560,7 @@ if (token) {
       if (!d || !d.ok) throw 0;
       if (d.mine) { pass(d.mine); return; }
       offset = d.now - Date.now(); openAt = d.openAt;
-      leftN = d.left;
+      setLeft(d.left);
       if (d.phase === 'open' && d.left <= 0) { full(d); return; }
       tick();
     }).catch(() => {
