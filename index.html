@@ -498,7 +498,7 @@ if (token) {
   $('iTitle').textContent = EVENT.title;
   $('iWhen').innerHTML = EVENT.date + ' ' + EVENT.open.split('～')[0] + ' 開放預辦登機<br><b style="font-size:1.9em;line-height:1.4">出發地｜' + EVENT.place + '</b><br><b style="font-size:min(28px,6.6vw);line-height:1.4">登機門 ' + EVENT.gate + '・起飛 ' + EVENT.time + '</b>';
   if (EVENT.slogan) { $('iSlogan').innerHTML = EVENT.slogan; show('iSlogan', true); }
-  $('gHint').innerHTML = '限量 ' + EVENT.total + ' ' + EVENT.unit + '，搶完為止<br>一個 Threads 帳號、一支手機限預約一次<br>預約成功會出現登機證，請截圖自己的登機證';
+  $('gHint').innerHTML = '數量有限，搶完為止<br>一個 Threads 帳號、一支手機限預約一次<br>預約成功會出現登機證，請截圖自己的登機證';
   if (RULES_HTML) { $('gRules').innerHTML = RULES_HTML; show('gRules', true); }
   let dev = ls.get('ticket0101b.dev');
   if (!dev) { dev = Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set('ticket0101b.dev', dev); }
@@ -525,7 +525,7 @@ if (token) {
     show('gCount', false); show('gBtn', false); show('gForm', false); show('gPrep', false);
     show('gHint', false); show('gRules', false); show('gLeft', false); $('gErr').textContent = '';
     $('landCard').style.background = '#8b8f97';   /* 額滿：整塊變灰底 */
-    $('gMsg').innerHTML = '<div style="font-size:min(72px,18vw);font-weight:900;color:#fff;line-height:1.15;margin:14px 0 6px;letter-spacing:2px">預約額滿</div><div style="color:#fff;font-size:min(20px,5vw)">' + EVENT.total + ' ' + EVENT.unit + '已全數預約完畢，謝謝大家！</div>'
+    $('gMsg').innerHTML = '<div style="font-size:min(72px,18vw);font-weight:900;color:#fff;line-height:1.15;margin:14px 0 6px;letter-spacing:2px">預約額滿</div><div style="color:#fff;font-size:min(20px,5vw)">名額已全數預約完畢，謝謝大家！</div>'
       + (took ? '<div style="color:#fff;font-size:min(24px,6.2vw);font-weight:900;margin-top:10px">開放後 ' + took + ' 秒額滿</div>' : '');
   }
   function resetBtn() { grabbing = false; $('gBtn').disabled = false; $('gBtn').textContent = '我要預約'; }
