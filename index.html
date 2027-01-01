@@ -108,7 +108,7 @@
   .pk { border:0; border-radius:8px; padding:8px 10px; font-size:15px; font-weight:700; font-family:inherit; background:var(--red); color:var(--cream); }
   .pk.on { background:#0f7a4a; }
   .fl { font-size:min(18px,4.7vw); font-weight:900; color:var(--ink); margin-top:10px; }
-  #gForm input { font-size:min(21px,5.4vw); padding:15px 14px; margin-top:6px; border-width:2px; }
+  #gForm input, #qForm input { font-size:min(21px,5.4vw); padding:15px 14px; margin-top:6px; border-width:2px; }
   .land { font-size:19px; font-weight:700; color:var(--red); line-height:1.7; margin:14px 0 6px; }
   footer { margin-top:20px; text-align:center; font-size:11px; line-height:1.7; color:var(--cream); }
 </style>
@@ -141,6 +141,17 @@
       <div class="hint" id="gHint" style="margin-top:12px"></div>
       <div class="err" id="gErr"></div>
       <div class="hide" id="gRules" style="text-align:left;margin-top:6px;padding:12px 14px;border:1.5px dashed var(--gold);border-radius:12px;background:#fff8e6"></div>
+      <div id="qBox" style="margin-top:14px;padding:12px 12px 4px;border-radius:14px;background:#fff8e6;border:1.5px dashed var(--gold)">
+        <button class="btn" id="qOpen" style="margin:0 0 8px;background:#fff;color:var(--ink);border:2px solid var(--ink);font-size:min(17px,4.5vw);padding:12px">已預約成功？查詢我的登機證</button>
+        <div class="hide" id="qForm" style="text-align:left">
+          <div class="fl">預約時填的 Threads 帳號</div>
+          <input id="qTh" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="31" placeholder="例如 kaoruhsu23">
+          <div class="fl">預約時填的 Email</div>
+          <input id="qEm" type="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" placeholder="例如 name@gmail.com">
+          <button class="btn" id="qBtn">查詢登機證</button>
+          <div class="err" id="qErr"></div>
+        </div>
+      </div>
     </div>
 
     <div class="panel hide" id="keyCard">
@@ -283,7 +294,7 @@ const EVENT = {
   "open": "17:00～",
   "place": "廍興公園",
   "from": "廍興公園",
-  "total": 95,
+  "total": 75,
   "unit": "條",
   "foot": "預約成功・憑券領取",
   "slogan": "3/13 太平大里立委補選<br>唯一支持<b>劉方慈</b>",
@@ -496,6 +507,7 @@ if (token) {
 
   function pass(d, fresh) {
     done = true;
+    show('adminBtn', false);
     if (timer) clearTimeout(timer); show('issuer', false); show('viewer', true); showTicket(d);
     /* 預約成功：直接跳到登機證畫面，底部釘一條紅色提醒，要按「我已儲存」並確認才會消失 */
     if (fresh) { $('popNum').textContent = pad(d.num, 3); show('pop', true); $('viewer').style.paddingBottom = '150px'; }
@@ -591,6 +603,23 @@ if (token) {
     });
   }
   $('gBtn').onclick = () => { if (!grabbing) grab(0); };
+  /* 已預約的人：輸入預約時的 Threads 帳號 + Email，重新產生電子登機證 */
+  $('qOpen').onclick = () => {
+    const on = $('qForm').classList.contains('hide');
+    show('qForm', on);
+    if (on) { $('qTh').value = $('qTh').value || ls.get('ticket0101b.th') || ''; $('qEm').value = $('qEm').value || ls.get('ticket0101b.em') || ''; }
+  };
+  $('qTh').oninput = () => { const v = $('qTh').value.replace(/[@＠ 　]/g, ''); if (v !== $('qTh').value) $('qTh').value = v; };
+  $('qBtn').onclick = () => {
+    const th = $('qTh').value.trim().replace(/^@+/, '').toLowerCase(), em = $('qEm').value.trim();
+    if (!th || !em) { $('qErr').textContent = '請填預約時的 Threads 帳號和 Email'; return; }
+    const back = () => { $('qBtn').disabled = false; $('qBtn').textContent = '查詢登機證'; };
+    $('qBtn').disabled = true; $('qBtn').textContent = '查詢中…'; $('qErr').textContent = '';
+    api({ action: 'find', dev, th, em }).then(d => {
+      if (d && d.ok) { pass(d); return; }
+      back(); $('qErr').textContent = '查不到預約紀錄。請確認 Threads 帳號和 Email 跟預約時填的完全一樣';
+    }).catch(() => { back(); $('qErr').textContent = '連線失敗，請再試一次'; });
+  };
   load(0);
 }
 </script>
